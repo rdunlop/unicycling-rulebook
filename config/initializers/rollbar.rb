@@ -29,9 +29,10 @@ Rollbar.configure do |config|
   config.exception_level_filters.merge!("ActionController::BadRequest" => "ignore",
                                         "ActiveRecord::RecordNotFound" => "ignore",
                                         "AbstractController::ActionNotFound" => "ignore",
-                                        "ActionController::RoutingError" => "ignore")
+                                        "ActionController::RoutingError" => "ignore",
+                                        "ActionController::UnknownFormat" => "ignore",
+                                        "ActionDispatch::Http::MimeNegotiation::InvalidType" => "ignore")
 
-  # "ActionController::UnknownFormat" => "ignore",
   #
   # You can also specify a callable, which will be called with the exception instance.
   # config.exception_level_filters.merge!('MyCriticalException' => lambda { |e| 'critical' })

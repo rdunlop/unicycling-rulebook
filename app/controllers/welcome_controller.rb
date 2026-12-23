@@ -6,7 +6,9 @@ class WelcomeController < ApplicationController
     @rulebooks = Rulebook.all
     authorize :all_rulebooks_list, :show?
     add_breadcrumb "Choose a Rulebook"
-    render layout: "global"
+    respond_to do |format|
+      format.html { render layout: "global" }
+    end
   end
 
   # Root path of the system
