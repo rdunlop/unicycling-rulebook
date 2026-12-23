@@ -180,7 +180,7 @@ GEM
     dotenv-rails (3.2.0)
       dotenv (= 3.2.0)
       railties (>= 6.1)
-    drb (2.3.2)
+    drb (2.3.1)
     erb (6.1.0)
     erubi (1.13.1)
     erubis (2.7.0)
