@@ -58,6 +58,33 @@ output "ecr_repository_url" {
   value = aws_ecr_repository.app.repository_url
 }
 
+# ---- CircleCI OIDC roles ----
+# The OIDC provider is created once per AWS account by unicycling-registration,
+# so this root does not create it.
+
+module "ci_oidc" {
+  source = "git::https://github.com/rdunlop/unicycling-infra.git//modules/ci-oidc?ref=v0.6.0"
+
+  app_name             = "unicycling-rulebook"
+  aws_region           = "us-west-2"
+  ecr_repository_arn   = aws_ecr_repository.app.arn
+  circleci_org_id      = "f3794dc0-d307-4713-9913-4387d709ad86"
+  circleci_project_id  = "c2c4f7a0-2a14-4e3d-be7a-ac0daa36e6c2"
+  create_oidc_provider = false
+}
+
+output "ci_push_role_arn" {
+  value = module.ci_oidc.push_role_arn
+}
+
+output "ci_staging_role_arn" {
+  value = module.ci_oidc.staging_role_arn
+}
+
+output "ci_prod_role_arn" {
+  value = module.ci_oidc.prod_role_arn
+}
+
 # ---- CI IAM user (CircleCI) ----
 
 resource "aws_iam_user" "circleci" {
