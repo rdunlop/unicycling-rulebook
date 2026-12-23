@@ -1,4 +1,4 @@
-FROM ruby:3.2.10
+FROM ruby:3.3.14
 
 # Install NodeJS based on https://github.com/nodesource/distributions#installation-instructions
 RUN apt-get update
