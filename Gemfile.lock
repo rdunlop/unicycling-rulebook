@@ -201,8 +201,8 @@ GEM
       logger
     faraday-net_http (3.5.0)
       net-http (~> 0.5)
-    formtastic (5.0.0)
-      actionpack (>= 6.0.0)
+    formtastic (6.0.0)
+      actionpack (>= 7.2.0)
     globalid (1.4.0)
       activesupport (>= 6.1)
     google-protobuf (4.34.0)
