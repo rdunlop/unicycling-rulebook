@@ -8,7 +8,7 @@ references:
     # install/cache everything relative to that location
     working_directory: ~/tmp
     docker:
-      - image: cimg/ruby:3.2.10
+      - image: cimg/ruby:3.3.14
         environment:
           RAILS_ENV: test
           # Bundle paths are necessary so that the gems are installed within the workspace
@@ -196,15 +196,10 @@ jobs:
       - run:
           name: Build and push Docker image
           command: |
+            # Tag by commit only. The repo has immutable tags, so a moving "latest" tag fails the push.
             ECR_URL=$AWS_ACCOUNT_ID.dkr.ecr.$AWS_DEFAULT_REGION.amazonaws.com/unicycling-rulebook
-            docker pull $ECR_URL:latest || true
-            docker build --build-arg BUILDKIT_INLINE_CACHE=1 \
-              --cache-from $ECR_URL:latest \
-              -f Dockerfile.production \
-              -t $ECR_URL:$CIRCLE_SHA1 \
-              -t $ECR_URL:latest .
+            docker build -f Dockerfile.production -t $ECR_URL:$CIRCLE_SHA1 .
             docker push $ECR_URL:$CIRCLE_SHA1
-            docker push $ECR_URL:latest
 
   # Staging and prod deploy path. Uses the OIDC role for the environment and the
   # ci/ scripts from unicycling-infra.
