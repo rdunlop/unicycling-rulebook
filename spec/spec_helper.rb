@@ -1,9 +1,7 @@
 # run coverage when on CI
 if ENV['CI']
   require 'simplecov'
-  SimpleCov.start 'rails' do
-    add_filter '/spec/'
-  end
+  SimpleCov.start 'rails'
 end
 
 ENV["RAILS_ENV"] ||= 'test'
