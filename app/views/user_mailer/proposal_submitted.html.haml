@@ -2,6 +2,6 @@
 %h1
   = link_to @title, proposal_url(@proposal)
 %h2 Proposal:
-= @rule_text.try(:html_safe)
+= editor_html(@rule_text)
 %h2 Body:
-= @body.try(:html_safe)
+= editor_html(@body)

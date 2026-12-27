@@ -4,10 +4,10 @@
   = link_to @proposal.title, proposal_url(@proposal)
 
 %h2 Changes made:
-= @change_description.html_safe
+= editor_html(@change_description)
 
 %h2 Proposal:
-= @rule_text.html_safe
+= editor_html(@rule_text)
 
 %h2 Body:
-= @body.html_safe
+= editor_html(@body)

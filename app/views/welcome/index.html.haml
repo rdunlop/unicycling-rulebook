@@ -1,7 +1,7 @@
 %h1
   Welcome to the #{@config.rulebook}
 - if @config.front_page.present?
-  = @config.front_page.html_safe
+  = editor_html(@config.front_page)
 - else
   = render "default_welcome"
 

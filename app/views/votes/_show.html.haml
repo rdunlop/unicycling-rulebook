@@ -9,5 +9,5 @@
 %time.js--days-ago{ datetime: show.created_at.iso8601 }
 (#{l(show.created_at, format: :short)})
 - if not show.comment.blank?
-  %blockquote= show.comment
+  %blockquote= plain_text_html(show.comment)
 %br

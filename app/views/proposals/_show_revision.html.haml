@@ -83,7 +83,7 @@ on #{@proposal.submit_date}
           %i= rev.user.to_s
           %time.js--days-ago{ datetime: rev.created_at.iso8601 }
           (#{l(rev.created_at, format: :short)})
-      %dd= rev.change_description.try(:html_safe)
+      %dd= editor_html(rev.change_description)
 - if @proposal.votes.count > 0
   %hr
   %p
