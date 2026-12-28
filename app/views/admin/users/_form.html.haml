@@ -18,7 +18,7 @@
   .field
     Comments
     %br
-    = raw(@user.comments)
+    = plain_text_html(@user.comments)
 
   .field
     = f.label :name

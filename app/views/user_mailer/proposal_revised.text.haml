@@ -4,10 +4,10 @@ URL: #{proposal_url(@proposal)}
 
 
 Changes made:
-\#{raw strip_tags @change_description}
+\#{raw editor_text(@change_description)}
 
 PROPOSAL:
-\#{raw strip_tags @rule_text}
+\#{raw editor_text(@rule_text)}
 
 BODY:
-\#{raw strip_tags @body}
+\#{raw editor_text(@body)}

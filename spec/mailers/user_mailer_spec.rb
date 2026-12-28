@@ -5,7 +5,7 @@ describe UserMailer, type: :mailer do
     @proposal = FactoryBot.create(:proposal, status: "Review", title: 'A "very" strange title', mail_messageid: "mymessageid")
     @discussion = FactoryBot.create(:discussion, proposal: @proposal, committee: @proposal.committee)
     @comment = FactoryBot.create(:comment, discussion: @discussion, comment: 'This is what I "Said"')
-    FactoryBot.create(:revision, proposal: @proposal, rule_text: "This is what I \"Like\" to do", body: "Sometimes I <link> somewhere")
+    FactoryBot.create(:revision, proposal: @proposal, rule_text: "This is what I \"Like\" to do", body: "Sometimes I &lt;link&gt; somewhere")
     @proposal.reload
     @user = @comment.user
 

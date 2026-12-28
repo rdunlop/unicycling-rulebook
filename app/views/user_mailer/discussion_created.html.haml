@@ -3,6 +3,6 @@
 
 = link_to @discussion.title, discussion_url(@discussion)
 
-= @discussion.body.try(:html_safe)
+= editor_html(@discussion.body)
 
 %hr

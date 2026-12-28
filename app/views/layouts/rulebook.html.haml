@@ -5,7 +5,7 @@
 - content_for :bottom_nav do
   .row
     %hr
-    Copyright &copy; #{@config.copyright_description.html_safe}
+    Copyright &copy; #{editor_html(@config.copyright_description)}
     %br
 
 = render template: "layouts/application"
