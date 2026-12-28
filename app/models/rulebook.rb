@@ -46,6 +46,8 @@ class Rulebook < ApplicationRecord
   end
 
   def self.find_first_by_hostname(hostname)
+    return if hostname.nil?
+
     find_by(subdomain: hostname.split('.')[0])
   end
 

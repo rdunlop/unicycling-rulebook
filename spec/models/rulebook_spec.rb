@@ -15,6 +15,19 @@ describe Rulebook, type: :model do
     expect(ac.save).to eq(true)
   end
 
+  describe ".find_first_by_hostname" do
+    let!(:rulebook) { FactoryBot.create(:rulebook, subdomain: "iuf") }
+
+    it "finds the rulebook matching the first part of the hostname" do
+      expect(described_class.find_first_by_hostname("iuf.example.com")).to eq(rulebook)
+    end
+
+    # request.host is nil when the Host or X-Forwarded-Host header is malformed
+    it "returns nil when there is no hostname" do
+      expect(described_class.find_first_by_hostname(nil)).to be_nil
+    end
+  end
+
   describe "admin_upgrade_code secrecy" do
     let(:rulebook) { FactoryBot.build(:rulebook, subdomain: "secret", admin_upgrade_code: "SUPERSECRET") }
 
