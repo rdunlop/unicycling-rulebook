@@ -222,5 +222,19 @@ describe UserMailer, type: :mailer do
     it "should be sent with the specified 'reply-to' address" do
       expect(mail.reply_to).to eq(["some@dunlopweb.com"])
     end
+
+    describe "with a body of two paragraphs" do
+      # Browsers send the line breaks of a textarea as CRLF
+      let(:body) { "Hello <all>,\r\nfirst line.\r\n\r\nSecond paragraph." }
+      let(:mail) { UserMailer.mass_email([@committee.id], 'Some Subject', body, "some@dunlopweb.com") }
+
+      it "keeps the paragraphs and line breaks in the HTML part, escaping HTML" do
+        expect(mail.html_part.body.decoded).to include("Hello &lt;all&gt;,<br>first line.<br><br>Second paragraph.")
+      end
+
+      it "leaves the line breaks of the text part as typed" do
+        expect(mail.text_part.body.decoded.gsub("\r\n", "\n")).to include("first line.\n\nSecond paragraph.")
+      end
+    end
   end
 end
