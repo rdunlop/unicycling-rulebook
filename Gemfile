@@ -50,7 +50,6 @@ group :development, :test, :cucumber do
   gem 'annotaterb'
   gem 'bundler-audit', require: false
   gem 'capybara'
-  gem 'codeclimate_circle_ci_coverage'
   gem 'consistency_fail'
   gem 'factory_bot_rails'
   gem 'html2haml'
@@ -63,6 +62,7 @@ end
 group :test do
   gem 'rails-controller-testing'
   gem 'rspec_junit_formatter' # as per circleCI https://circleci.com/docs/test-metadata
+  gem 'simplecov', '>= 1.3.3', require: false
 end
 
 # To use ActiveModel has_secure_password
