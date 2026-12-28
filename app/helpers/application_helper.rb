@@ -2,15 +2,17 @@
 # - Fields written in the rich text editor are sanitized and shown as HTML (editor_html).
 # - All other text is never treated as safe HTML (plain_text_html).
 module ApplicationHelper
-  EDITOR_TAGS = %w[
-    a address b big blockquote br caption cite code col colgroup del div em font h1 h2 h3 h4 h5 h6 hr i ins
-    li ol p pre q s small span strike strong sub sup table tbody td tfoot th thead tr u ul
+  # Which tags and attributes are safe comes from Loofah, which Rails' own sanitizer is built on, so it is
+  # updated with the gem. (Rails' default list is narrower: it drops tables, underline and colour.)
+  # These are safe too, but do not belong in people's text: they could imitate a login form or load
+  # files from other sites.
+  FORM_AND_MEDIA_TAGS = %w[
+    area audio button canvas command datalist fieldset form img input label legend map meter optgroup option
+    output select textarea video
   ].freeze
 
-  EDITOR_ATTRIBUTES = %w[
-    align border cellpadding cellspacing cite class color colspan compact datetime face height href id rel rev
-    rowspan size start style target title type value width
-  ].freeze
+  EDITOR_TAGS = (Loofah::HTML5::SafeList::ACCEPTABLE_ELEMENTS - FORM_AND_MEDIA_TAGS).freeze
+  EDITOR_ATTRIBUTES = Loofah::HTML5::SafeList::ACCEPTABLE_ATTRIBUTES
 
   # Removes disallowed tags but keeps their text, except where the content is code rather than text.
   class EditorScrubber < Rails::HTML::PermitScrubber
