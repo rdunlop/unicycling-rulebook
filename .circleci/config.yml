@@ -3,12 +3,13 @@ orbs:
   node: circleci/node@6
 
 references:
+  ruby_image: &ruby_image cimg/ruby:3.3.14
   default_job_config: &default_job_config
     # The working directory is important, so that we
     # install/cache everything relative to that location
     working_directory: ~/tmp
     docker:
-      - image: cimg/ruby:3.3.14
+      - image: *ruby_image
         environment:
           RAILS_ENV: test
           # Bundle paths are necessary so that the gems are installed within the workspace
@@ -118,13 +119,20 @@ jobs:
           at: ~/tmp
       - run: bundle exec rubocop --config .rubocop.yml
 
+  # Runs in its own workflow, so it cannot use the build job's workspace. It only
+  # reads Gemfile.lock, so it needs the checkout and bundler-audit, not the bundle.
   bundle_audit:
-    <<: *default_job_config
+    docker:
+      - image: *ruby_image
     steps:
-      - attach_workspace:
-          at: ~/tmp
-      - run: bundle exec bundle-audit update
-      - run: bundle exec bundle-audit
+      - checkout
+      - run:
+          name: Install the bundler-audit version in Gemfile.lock
+          command: |
+            VERSION="$(sed -n 's/^    bundler-audit (\(.*\))$/\1/p' Gemfile.lock)"
+            gem install bundler-audit --no-document --version "${VERSION:?not found in Gemfile.lock}"
+      - run: bundle-audit update
+      - run: bundle-audit
 
   npm_audit:
     <<: *default_job_config
@@ -280,9 +288,6 @@ workflows:
       - rubocop:
           requires:
             - build
-      - bundle_audit:
-          requires:
-            - build
       - npm_audit:
           requires:
             - build
@@ -302,7 +307,6 @@ workflows:
             - build_and_push_docker
             - rspec
             - rubocop
-            - bundle_audit
             - npm_audit
             - check_db_schema
           filters:
@@ -318,6 +322,12 @@ workflows:
             branches:
               only:
                 - main
+
+  # Separate from build_test_deploy, which the branch rule requires: a gem advisory
+  # shows as a failed check here without blocking merges or the staging deploy.
+  bundle_audit:
+    jobs:
+      - bundle_audit
 
   # Prod release. Triggered by a v* tag on a commit that is on main and passed staging.
   release_prod:
