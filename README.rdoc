@@ -1,7 +1,6 @@
 == Welcome to the Rulebook Application.
 
-{<img src="https://circleci.com/gh/rdunlop/unicycling-rulebook.svg?style=svg" alt="Circle CI" />}[https://circleci.com/gh/rdunlop/unicycling-rulebook]
-{<img src="https://gemnasium.com/rdunlop/unicycling-rulebook.png" />}[https://gemnasium.com/rdunlop/unicycling-rulebook]
+{rdoc-image:https://dl.circleci.com/status-badge/img/gh/rdunlop/unicycling-rulebook/tree/main.svg?style=svg}[https://dl.circleci.com/status-badge/redirect/gh/rdunlop/unicycling-rulebook/tree/main]
 
 
 == Dependencies
