@@ -3,7 +3,7 @@ orbs:
   node: circleci/node@6
 
 references:
-  ruby_image: &ruby_image cimg/ruby:3.3.14
+  ruby_image: &ruby_image cimg/ruby:3.4.13
   default_job_config: &default_job_config
     # The working directory is important, so that we
     # install/cache everything relative to that location

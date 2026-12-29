@@ -511,7 +511,7 @@ DEPENDENCIES
   whenever
 
 RUBY VERSION
-   ruby 3.3.14p208
+   ruby 3.4.13p195
 
 BUNDLED WITH
-   2.2.33
+   2.6.9
