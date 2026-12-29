@@ -18,6 +18,7 @@ describe "rulebooks/new", type: :view do
       assert_select "textarea#rulebook_front_page", name: "rulebook[front_page]"
       assert_select "textarea#rulebook_faq", name: "rulebook[faq]"
       assert_select "input#rulebook_copyright", name: "rulebook[copyright]"
+      assert_select "input#rulebook_copyright.js--wysiwyg", count: 0
     end
   end
 end
