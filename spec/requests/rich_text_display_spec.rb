@@ -1,11 +1,17 @@
 require 'spec_helper'
 
 # Text from the rich text editor is shown as sanitized HTML. All other text is shown as text.
+# The front page and FAQ are editor fields. The copyright is a plain field.
 describe "Displaying user-entered text", type: :request do
   include Devise::Test::IntegrationHelpers
 
   let(:script) { "<script>unwanted()</script>" }
   let(:escaped_script) { "&lt;script&gt;unwanted()&lt;/script&gt;" }
+
+  # HTML typed into the copyright, which is a plain field.
+  let(:copyright) do
+    %(<u>copyright</u> <a href="javascript:copyrighted()">link</a><script>copyrighted()</script>)
+  end
 
   let(:escaped_title) { "Title &lt;script&gt;heading()&lt;/script&gt;" }
 
@@ -35,35 +41,44 @@ describe "Displaying user-entered text", type: :request do
                                  **fields.index_with { |field| rich_text("#{prefix}#{field}") })
   end
 
+  def expect_copyright_as_text(html)
+    expect(html).to include(ERB::Util.html_escape(copyright))
+    expect(html).not_to include("<u>copyright</u>", "<script>copyrighted", 'href="javascript:copyrighted')
+  end
+
   def mail_part(mail, type)
     mail.public_send(:"#{type}_part").body.decoded
   end
 
   before do
-    rulebook.update!(front_page: rich_text("front"), faq: rich_text("faq"), copyright: rich_text("copyright"))
+    rulebook.update!(front_page: rich_text("front"), faq: rich_text("faq"), copyright: copyright)
   end
 
   describe "pages" do
     it "shows the front page and footer" do
       get root_path
-      expect_clean(response.body, "front", "copyright")
+      expect_clean(response.body, "front")
+      expect_copyright_as_text(response.body)
     end
 
     it "shows the help page" do
       get welcome_help_path
-      expect_clean(response.body, "faq", "copyright")
+      expect_clean(response.body, "faq")
+      expect_copyright_as_text(response.body)
     end
 
     it "shows a rulebook" do
       sign_in admin
       get rulebook_path(rulebook)
-      expect_clean(response.body, "front", "faq", "copyright")
+      expect_clean(response.body, "front", "faq")
+      expect_copyright_as_text(response.body)
     end
 
     it "shows the configuration" do
       sign_in admin
       get configuration_path(rulebook)
-      expect_clean(response.body, "front", "faq", "copyright")
+      expect_clean(response.body, "front", "faq")
+      expect_copyright_as_text(response.body)
     end
 
     it "shows a discussion and its comments" do
@@ -105,29 +120,36 @@ describe "Displaying user-entered text", type: :request do
 
     it "sanitizes a new comment" do
       mail = UserMailer.discussion_comment_added(comment, [admin.email])
-      expect_clean(mail_part(mail, :html), "comment", "copyright")
-      expect(mail_part(mail, :text)).not_to include("unwanted", "<u>", "<h2>")
+      expect_clean(mail_part(mail, :html), "comment")
+      expect_copyright_as_text(mail_part(mail, :html))
+      body, footer = mail_part(mail, :text).split("\n--------\n")
+      expect(body).not_to include("unwanted", "<u>", "<h2>")
+      expect(footer).to include("copyright #{copyright}")
     end
 
     it "sanitizes a new discussion" do
       mail = UserMailer.discussion_created(discussion, [admin.email])
-      expect_clean(mail.body.decoded, "opening", "copyright")
+      expect_clean(mail.body.decoded, "opening")
+      expect_copyright_as_text(mail.body.decoded)
     end
 
     it "sanitizes a submitted proposal" do
       mail = UserMailer.proposal_submitted(proposal, [admin.email])
       expect(mail_part(mail, :html)).to include(escaped_title)
-      expect_clean(mail_part(mail, :html), "rule_text", "body", "copyright")
+      expect_clean(mail_part(mail, :html), "rule_text", "body")
+      expect_copyright_as_text(mail_part(mail, :html))
     end
 
     it "sanitizes a proposal in review" do
       mail = UserMailer.proposal_status_review(proposal, false, [admin.email])
-      expect_clean(mail_part(mail, :html), "rule_text", "body", "copyright")
+      expect_clean(mail_part(mail, :html), "rule_text", "body")
+      expect_copyright_as_text(mail_part(mail, :html))
     end
 
     it "sanitizes a revised proposal" do
       mail = UserMailer.proposal_revised(proposal.latest_revision, [admin.email])
-      expect_clean(mail_part(mail, :html), "change_description", "rule_text", "body", "copyright")
+      expect_clean(mail_part(mail, :html), "change_description", "rule_text", "body")
+      expect_copyright_as_text(mail_part(mail, :html))
     end
 
     it "shows the title of a voting result as text" do
@@ -148,10 +170,16 @@ describe "Displaying user-entered text", type: :request do
     end
 
     it "writes plain text mail without HTML codes" do
-      rulebook.update!(copyright: "<p>Tom &amp; Jerry's \"Club\"</p>")
       proposal.latest_revision.update!(body: "<p>Fish &amp; \"chips\" &lt;hot&gt;</p>")
       mail = UserMailer.proposal_status_review(proposal, false, [admin.email])
-      expect(mail_part(mail, :text)).to include("copyright Tom & Jerry's \"Club\"", "Fish & \"chips\" <hot>")
+      expect(mail_part(mail, :text)).to include("Fish & \"chips\" <hot>")
+    end
+
+    it "writes the copyright in plain text mail as it was typed" do
+      typed = %(Tom & Jerry's "Club" <est. 1984> &amp; friends)
+      rulebook.update!(copyright: typed)
+      mail = UserMailer.proposal_status_review(proposal, false, [admin.email])
+      expect(mail_part(mail, :text)).to include("copyright #{typed}")
     end
   end
 end
