@@ -98,6 +98,7 @@ jobs:
       - restore_cache:
           key: npm-cache-{{ checksum "package-lock.json" }}
       - run: npm ci
+      - run: npm test
       - run: npm run build
       - save_cache:
           key: npm-cache-{{ checksum "package-lock.json" }}

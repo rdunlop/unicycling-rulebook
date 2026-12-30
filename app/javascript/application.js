@@ -1,12 +1,11 @@
 import Rails from "@rails/ujs";
 import $ from "jquery";
-import moment from "moment";
 import select2 from "select2";
 import "foundation-sites";
+import { showRelativeTimes } from "./relative_time.mjs";
 
 // Make jQuery global — Foundation, Select2, and legacy code expect window.$
 window.$ = window.jQuery = $;
-window.moment = moment;
 
 // Initialize Rails UJS (replaces jquery_ujs — handles data-method and data-confirm)
 Rails.start();
@@ -22,11 +21,9 @@ $(function() {
   $(".chosen-select").select2({ placeholder: "Select an Option" });
 });
 
-// Moment.js relative timestamps
+// Relative timestamps
 document.addEventListener("DOMContentLoaded", function() {
-  document.querySelectorAll('.js--days-ago').forEach(function(elem) {
-    elem.textContent = moment(elem.getAttribute('datetime')).fromNow();
-  });
+  showRelativeTimes(document.querySelectorAll('.js--days-ago'));
 });
 
 // Toggle behavior (originally toggle.js.coffee)
