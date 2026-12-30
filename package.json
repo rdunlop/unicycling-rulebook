@@ -2,14 +2,14 @@
   "name": "unicycling-rulebook",
   "private": true,
   "scripts": {
-    "build": "esbuild app/javascript/application.js --bundle --sourcemap --outdir=app/assets/builds --public-path=/assets"
+    "build": "esbuild app/javascript/application.js --bundle --sourcemap --outdir=app/assets/builds --public-path=/assets",
+    "test": "node --test 'spec/javascript/*.test.mjs'"
   },
   "dependencies": {
     "@rails/ujs": "^7.0.0",
     "esbuild": "^0.28.2",
     "foundation-sites": "^6.8.1",
     "jquery": "^4.1.0",
-    "moment": "^2.31.0",
     "select2": "^4.2.0",
     "tinymce": "^8.12.0"
   }
